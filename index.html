@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite · food delivery</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #f8f9fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    /* main card – mobile-first, subtle shadow */
+    .delivery-app {
+      max-width: 500px;
+      width: 100%;
+      background: white;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* header with gradient and location */
+    .app-header {
+      background: linear-gradient(145deg, #ff6b35, #f74b1e);
+      padding: 1.75rem 1.5rem 1.5rem 1.5rem;
+      color: white;
+      border-radius: 0 0 2rem 2rem;
+    }
+
+    .location-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+      opacity: 0.95;
+    }
+
+    .location-bar i {
+      font-size: 1.1rem;
+    }
+
+    .location-bar span {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .location-bar .edit-icon {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.4rem 0.6rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .location-bar .edit-icon:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .app-header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+      margin-bottom: 0.3rem;
+    }
+
+    .app-header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 1.5rem;
+    }
+
+    /* search bar */
+    .search-wrapper {
+      display: flex;
+      align-items: center;
+      background: white;
+      border-radius: 60px;
+      padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+      transition: box-shadow 0.2s;
+    }
+
+    .search-wrapper:focus-within {
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    }
+
+    .search-wrapper i {
+      color: #9ca3af;
+      font-size: 1rem;
+    }
+
+    .search-wrapper input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0.85rem 0.75rem;
+      font-size: 0.95rem;
+      background: transparent;
+      color: #1f2937;
+    }
+
+    .search-wrapper input::placeholder {
+      color: #9ca3af;
+    }
+
+    .search-wrapper button {
+      background: #ff6b35;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.7rem 1.3rem;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .search-wrapper button:hover {
+      background: #e85a2a;
+    }
+
+    .search-wrapper button:active {
+      transform: scale(0.97);
+    }
+
+    /* categories scroller */
+    .categories {
+      display: flex;
+      gap: 0.7rem;
+      overflow-x: auto;
+      padding: 1.4rem 1.5rem 0.8rem 1.5rem;
+      scrollbar-width: thin;
+      scrollbar-color: #ffb4a0 #f0f0f0;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .categories::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .categories::-webkit-scrollbar-track {
+      background: #f0f0f0;
+      border-radius: 10px;
+    }
+
+    .categories::-webkit-scrollbar-thumb {
+      background: #ffb4a0;
+      border-radius: 10px;
+    }
+
+    .category-chip {
+      background: #f3f4f6;
+      color: #374151;
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .category-chip i {
+      margin-right: 0.35rem;
+      font-size: 0.8rem;
+    }
+
+    .category-chip:hover {
+      background: #e5e7eb;
+    }
+
+    .category-chip.active {
+      background: #ff6b35;
+      color: white;
+      border-color: #ff6b35;
+      box-shadow: 0 6px 12px -4px rgba(255, 107, 53, 0.4);
+    }
+
+    /* section header */
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.8rem 1.5rem 0.5rem 1.5rem;
+    }
+
+    .section-title h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.3px;
+    }
+
+    .section-title a {
+      color: #ff6b35;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .section-title a:hover {
+      opacity: 0.7;
+    }
+
+    /* food list */
+    .food-list {
+      padding: 0.5rem 1.5rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .food-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: white;
+      border-radius: 1.5rem;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
+      border: 1px solid #f1f3f5;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .food-item:hover {
+      border-color: #ffcdb8;
+      box-shadow: 0 12px 24px -12px rgba(255, 107, 53, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .food-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 1.2rem;
+      object-fit: cover;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .food-info {
+      flex: 1;
+    }
+
+    .food-info h4 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.2rem;
+    }
+
+    .food-info .desc {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 0.3rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    .price-rating {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .price {
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      color: #fbbf24;
+      font-weight: 500;
+      font-size: 0.8rem;
+      background: #fffbeb;
+      padding: 0.2rem 0.5rem;
+      border-radius: 30px;
+    }
+
+    .rating i {
+      font-size: 0.7rem;
+    }
+
+    .add-btn {
+      background: #ff6b35;
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      flex-shrink: 0;
+      font-size: 1rem;
+      box-shadow: 0 6px 14px -6px #ff6b35;
+    }
+
+    .add-btn:hover {
+      background: #e85a2a;
+    }
+
+    .add-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* bottom cart bar */
+    .cart-bar {
+      background: #1f2937;
+      color: white;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 2rem 2rem 0 0;
+      margin-top: 0.75rem;
+    }
+
+    .cart-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cart-icon {
+      position: relative;
+      font-size: 1.5rem;
+      color: #ffb4a0;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -12px;
+      background: #ff6b35;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 40px;
+      min-width: 20px;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .cart-details {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.9rem;
+    }
+
+    .cart-details .items {
+      font-weight: 600;
+    }
+
+    .cart-details .total {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .checkout-btn {
+      background: #ff6b35;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 1.75rem;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 8px 18px -6px rgba(255, 107, 53, 0.5);
+    }
+
+    .checkout-btn:hover {
+      background: #e85a2a;
+    }
+
+    .checkout-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* toast message */
+    .toast-message {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: white;
+      padding: 0.8rem 1.8rem;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 100;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .toast-message.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* empty cart state for total */
+    .cart-details .total span {
+      font-weight: 600;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="delivery-app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="location-bar">
+      <i class="fas fa-map-pin"></i>
+      <span>Bandra West, Mumbai</span>
+      <div class="edit-icon"><i class="fas fa-pen"></i> Change</div>
+    </div>
+    <h1>Craving something?</h1>
+    <p>Get your favourite meals delivered fast</p>
+
+    <!-- search bar -->
+    <div class="search-wrapper">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search for dishes, restaurants...">
+      <button id="searchBtn"><i class="fas fa-arrow-right"></i> Go</button>
+    </div>
+  </header>
+
+  <!-- categories (interactive filter) -->
+  <div class="categories" id="categoryContainer">
+    <div class="category-chip active" data-category="all"><i class="fas fa-utensils"></i> All</div>
+    <div class="category-chip" data-category="pizza"><i class="fas fa-pizza-slice"></i> Pizza</div>
+    <div class="category-chip" data-category="burger"><i class="fas fa-hamburger"></i> Burger</div>
+    <div class="category-chip" data-category="sushi"><i class="fas fa-fish"></i> Sushi</div>
+    <div class="category-chip" data-category="dessert"><i class="fas fa-ice-cream"></i> Dessert</div>
+    <div class="category-chip" data-category="drinks"><i class="fas fa-mug-hot"></i> Drinks</div>
+  </div>
+
+  <!-- popular items header -->
+  <div class="section-title">
+    <h2>Popular right now</h2>
+    <a id="seeAllBtn">See all <i class="fas fa-chevron-right" style="font-size:0.7rem;"></i></a>
+  </div>
+
+  <!-- food list (dynamic) -->
+  <div class="food-list" id="foodList">
+    <!-- rendered by JavaScript -->
+  </div>
+
+  <!-- CART BAR (fixed summary) -->
+  <div class="cart-bar">
+    <div class="cart-info">
+      <div class="cart-icon">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="cart-count" id="cartCount">0</span>
+      </div>
+      <div class="cart-details">
+        <span class="items" id="cartItemsLabel">0 items</span>
+        <span class="total">Total: <span id="cartTotal">₹0</span></span>
+      </div>
+    </div>
+    <button class="checkout-btn" id="checkoutBtn">
+      <i class="fas fa-chevron-right"></i> Checkout
+    </button>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast-message" id="toast">
+  <i class="fas fa-check-circle"></i> <span id="toastText">Item added</span>
+</div>
+
+<script>
+  (function() {
+    // ---------- FOOD DATA ----------
+    const foodItems = [
+      { id: 1, name: 'Margherita Pizza', desc: 'San Marzano sauce, mozzarella, basil', price: 349, rating: 4.6, category: 'pizza', emoji: '🍕' },
+      { id: 2, name: 'Classic Burger', desc: 'Angus beef, cheddar, lettuce, tomato', price: 299, rating: 4.5, category: 'burger', emoji: '🍔' },
+      { id: 3, name: 'Salmon Sushi Set', desc: '8 pcs fresh salmon nigiri & maki', price: 549, rating: 4.8, category: 'sushi', emoji: '🍣' },
+      { id: 4, name: 'Chocolate Lava Cake', desc: 'Warm molten center, vanilla ice cream', price: 199, rating: 4.7, category: 'dessert', emoji: '🍫' },
+      { id: 5, name: 'Cold Brew Coffee', desc: 'Slow-steeped, 16oz with ice', price: 149, rating: 4.4, category: 'drinks', emoji: '☕' },
+      { id: 6, name: 'Pepperoni Pizza', desc: 'Double pepperoni, extra cheese', price: 449, rating: 4.7, category: 'pizza', emoji: '🍕' },
+      { id: 7, name: 'Spicy Chicken Burger', desc: 'Crispy chicken, jalapeño, sriracha mayo', price: 329, rating: 4.6, category: 'burger', emoji: '🍔' },
+      { id: 8, name: 'California Roll', desc: 'Crab, avocado, cucumber, tobiko', price: 399, rating: 4.5, category: 'sushi', emoji: '🍣' },
+      { id: 9, name: 'Tiramisu', desc: 'Mascarpone, espresso-soaked ladyfingers', price: 249, rating: 4.9, category: 'dessert', emoji: '🍰' },
+      { id: 10, name: 'Fresh Lime Soda', desc: 'Sparkling, sweet & salty', price: 99, rating: 4.3, category: 'drinks', emoji: '🍋' }
+    ];
+
+    // ---------- STATE ----------
+    let activeCategory = 'all';
+    let cart = [];  // array of { id, qty, item }
+    // helper: get cart total count and amount
+    const getCartCount = () => cart.reduce((sum, entry) => sum + entry.qty, 0);
+    const getCartTotal = () => cart.reduce((sum, entry) => sum + (entry.item.price * entry.qty), 0);
+
+    // DOM elements
+    const foodListEl = document.getElementById('foodList');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartItemsLabel = document.getElementById('cartItemsLabel');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    const categoryChips = document.querySelectorAll('.category-chip');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const seeAllBtn = document.getElementById('seeAllBtn');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+
+    // ---------- TOAST HELPER ----------
+    let toastTimer;
+    function showToast(message, icon = 'fa-check-circle') {
+      toastText.textContent = message;
+      toast.querySelector('i').className = `fas ${icon}`;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+
+    // ---------- RENDER FOOD LIST (filtered by category + optional search) ----------
+    function renderFoodList() {
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      let filtered = foodItems;
+
+      // filter by category
+      if (activeCategory !== 'all') {
+        filtered = filtered.filter(item => item.category === activeCategory);
+      }
+
+      // filter by search term (name or description)
+      if (searchTerm !== '') {
+        filtered = filtered.filter(item => 
+          item.name.toLowerCase().includes(searchTerm) || 
+          item.desc.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      if (filtered.length === 0) {
+        foodListEl.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:#6b7280;">
+          <i class="fas fa-search" style="font-size:2rem; opacity:0.4; margin-bottom:0.8rem; display:block;"></i>
+          <p>No dishes found. Try a different search or category.</p>
+        </div>`;
+        return;
+      }
+
+      // build HTML
+      let html = '';
+      filtered.forEach(item => {
+        // find quantity of this item in cart
+        const cartEntry = cart.find(entry => entry.id === item.id);
+        const qty = cartEntry ? cartEntry.qty : 0;
+
+        html += `
+          <div class="food-item" data-id="${item.id}">
+            <div class="food-img">${item.emoji}</div>
+            <div class="food-info">
+              <h4>${item.name}</h4>
+              <div class="desc">${item.desc}</div>
+              <div class="price-rating">
+                <span class="price">₹${item.price}</span>
+                <span class="rating"><i class="fas fa-star"></i> ${item.rating}</span>
+                ${qty > 0 ? `<span style="font-size:0.7rem; color:#ff6b35; font-weight:600; margin-left:0.25rem;">${qty} in cart</span>` : ''}
+              </div>
+            </div>
+            <button class="add-btn" data-id="${item.id}" aria-label="Add to cart">
+              <i class="fas fa-plus"></i>
+            </button>
+          </div>
+        `;
+      });
+      foodListEl.innerHTML = html;
+
+      // attach event listeners to add buttons
+      document.querySelectorAll('.add-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.id);
+          addToCart(id);
+        });
+      });
+
+      // optional: clicking on the food item (except button) could also add – but we make it quick add only
+      // we add subtle interaction: clicking item shows info but we keep it simple.
+    }
+
+    // ---------- ADD TO CART ----------
+    function addToCart(itemId) {
+      const item = foodItems.find(f => f.id === itemId);
+      if (!item) return;
+
+      const existing = cart.find(entry => entry.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: itemId, qty: 1, item: item });
+      }
+
+      updateCartUI();
+      renderFoodList();  // re-render to show updated "in cart" quantity (optional but nice)
+      showToast(`${item.name} added to cart`, 'fa-cart-plus');
+    }
+
+    // ---------- UPDATE CART UI (count, total, bottom bar) ----------
+    function updateCartUI() {
+      const totalCount = getCartCount();
+      const totalAmount = getCartTotal();
+
+      cartCountEl.textContent = totalCount;
+      cartItemsLabel.textContent = `${totalCount} item${totalCount !== 1 ? 's' : ''}`;
+      cartTotalEl.textContent = `₹${totalAmount}`;
+
+      // if empty cart, maybe change text style
+      if (totalCount === 0) {
+        cartItemsLabel.textContent = '0 items';
+      }
+    }
+
+    // ---------- RESET / INIT CART ----------
+    function initCart() {
+      cart = [];  // start empty for demo
+      updateCartUI();
+    }
+
+    // ---------- CATEGORY FILTER HANDLER ----------
+    categoryChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        // update active class
+        categoryChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+
+        // set category
+        activeCategory = chip.dataset.category;
+        // keep search term? we keep it. but if we want to reset search: uncomment next line
+        // searchInput.value = '';
+        renderFoodList();
+      });
+    });
+
+    // ---------- SEARCH HANDLERS ----------
+    function performSearch() {
+      renderFoodList();
+    }
+
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') {
+        performSearch();
+      } else {
+        // instant search as you type (optional)
+        renderFoodList();
+      }
+    });
+
+    // 'See all' resets filters and search, and shows all
+    seeAllBtn.addEventListener('click', () => {
+      // reset category to 'all'
+      activeCategory = 'all';
+      categoryChips.forEach(c => c.classList.remove('active'));
+      document.querySelector('.category-chip[data-category="all"]').classList.add('active');
+      searchInput.value = '';
+      renderFoodList();
+      showToast('Showing all dishes', 'fa-utensils');
+    });
+
+    // ---------- CHECKOUT (demo) ----------
+    checkoutBtn.addEventListener('click', () => {
+      const totalCount = getCartCount();
+      if (totalCount === 0) {
+        showToast('Your cart is empty. Add something first!', 'fa-exclamation-circle');
+        return;
+      }
+      const totalAmount = getCartTotal();
+      // simulate order success
+      showToast(`Order placed! ${totalCount} item${totalCount > 1 ? 's' : ''} · ₹${totalAmount}`, 'fa-check-circle');
+      
+      // reset cart after "order"
+      cart = [];
+      updateCartUI();
+      renderFoodList(); // clear "in cart" indicators
+    });
+
+    // ---------- INITIAL RENDER ----------
+    initCart();
+    renderFoodList();
+
+    // bonus: click on food item (except button) to show quick details? we skip for simplicity.
+    // but we can add double-click? not needed.
+
+    // also handle hover effects are in CSS
+
+    // make sure that if user clicks the add button very fast, toast updates fine.
+  })();
+</script>
+
+</body>
+</html>
